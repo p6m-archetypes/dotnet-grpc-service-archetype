@@ -24,7 +24,7 @@ local VARIANTS = {
     persistence = "MySQL", db = mysql, placeholder = "?", q = "`" },
 }
 
-for _, v in ipairs(VARIANTS) do
+for i, v in ipairs(VARIANTS) do
   local spec = p6m.spec{
     language = "dotnet", shape = "full", transport = "grpc",
     project = v.project, entity = v.entity, solution = "acme-platform",
@@ -56,6 +56,17 @@ for _, v in ipairs(VARIANTS) do
       end,
     })
     p6m.standards.runtime(g, sut)
+
+    -- The gRPC transport contract (prova-p6m-standards docs/design/transports/grpc.md, YP6M-5209):
+    -- the one group every language's gRPC archetype runs. The whole contract once, on the first
+    -- variant; the API probes and the runtime contract again on the second, so both name shapes
+    -- and both backends are held to it.
+    if i == 1 then
+      p6m.grpc.contract(g, { language = "dotnet", spec = spec, sut = sut, project = project, root = "." })
+    else
+      p6m.grpc.api(g, sut)
+      p6m.grpc.runtime(g, sut, project, spec)
+    end
   end)
 end
 
