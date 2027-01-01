@@ -29,7 +29,6 @@ message List{{ EntityName }}sRequest {}
 
 message List{{ EntityName }}sResponse {
   repeated {{ EntityName }} items = 1;
-  string next_page_token = 2;
 }
 
 message Update{{ EntityName }}Request {
